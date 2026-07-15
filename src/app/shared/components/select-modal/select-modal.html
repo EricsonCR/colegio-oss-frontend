@@ -1,0 +1,22 @@
+<div class="modal-overlay" (click)="onCancelar()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="modal-titulo">{{ titulo }}</h3>
+        @if (mensaje) {
+        <p class="modal-mensaje">{{ mensaje }}</p>
+        }
+
+        <select class="modal-select" [(ngModel)]="seleccionado" name="seleccionado">
+            <option [ngValue]="null" disabled>Selecciona una opción</option>
+            @for (opt of options; track opt.value) {
+            <option [ngValue]="opt.value">{{ opt.label }}</option>
+            }
+        </select>
+
+        <div class="modal-acciones">
+            <button class="modal-btn modal-btn--cancelar" (click)="onCancelar()">Cancelar</button>
+            <button class="modal-btn modal-btn--confirmar" [disabled]="seleccionado() == null" (click)="onConfirmar()">
+                {{ textoConfirmar }}
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,287 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <h1>Matricular estudiante</h1>
+        <p>Registra la matrícula de un estudiante nuevo o ya existente</p>
+    </div>
+
+    @if (!matriculaExitosa()) {
+
+    <div class="pasos-indicador">
+        <div class="paso-indicador" [class.paso-indicador--activo]="pasoActual() === 1"
+            [class.paso-indicador--completo]="pasoActual() > 1">
+            <span class="paso-indicador__numero">1</span>
+            <span class="paso-indicador__label">Estudiante</span>
+        </div>
+        <div class="paso-indicador__linea"></div>
+        <div class="paso-indicador" [class.paso-indicador--activo]="pasoActual() === 2"
+            [class.paso-indicador--completo]="pasoActual() > 2">
+            <span class="paso-indicador__numero">2</span>
+            <span class="paso-indicador__label">Apoderado</span>
+        </div>
+        <div class="paso-indicador__linea"></div>
+        <div class="paso-indicador" [class.paso-indicador--activo]="pasoActual() === 3">
+            <span class="paso-indicador__numero">3</span>
+            <span class="paso-indicador__label">Matrícula</span>
+        </div>
+    </div>
+
+    <div class="tarjeta-paso">
+
+        <!-- ===== PASO 1: ESTUDIANTE ===== -->
+        @if (pasoActual() === 1) {
+        <h2 class="paso-titulo">¿Quién es el estudiante?</h2>
+
+        @if (!estudianteEncontrado && !mostrarFormEstudianteNuevo()) {
+        <div class="buscar-fila">
+            <input type="text" placeholder="Número de documento del estudiante" [(ngModel)]="documentoEstudiante"
+                name="documentoEstudiante">
+            <button (click)="buscarEstudiante()" [disabled]="buscandoEstudiante()">
+                {{ buscandoEstudiante() ? 'Buscando...' : 'Buscar' }}
+            </button>
+        </div>
+        }
+
+        @if (estudianteEncontrado) {
+        <div class="entidad-encontrada">
+            <div>
+                <p class="entidad-encontrada__nombre">{{ estudianteEncontrado.nombres }} {{
+                    estudianteEncontrado.apellidos }}</p>
+                <p class="entidad-encontrada__doc">{{ estudianteEncontrado.tipoDocumento }}: {{
+                    estudianteEncontrado.numeroDocumento }}</p>
+            </div>
+            <button class="btn-cambiar" (click)="cambiarEstudiante()">Cambiar</button>
+        </div>
+        }
+
+        @if (mostrarFormEstudianteNuevo()) {
+        <div class="aviso-nuevo">Este documento no está registrado. Completa los datos para crear el estudiante:</div>
+
+        <div class="form-grid">
+            <label class="campo">
+                <span>Tipo de documento</span>
+                <select [(ngModel)]="formEstudiante.tipoDocumento" name="tipoDocEst">
+                    <option value="DNI">DNI</option>
+                    <option value="CE">CE</option>
+                </select>
+            </label>
+            <label class="campo">
+                <span>Número de documento</span>
+                <input type="text" [(ngModel)]="formEstudiante.numeroDocumento" name="numDocEst">
+            </label>
+            <label class="campo">
+                <span>Nombres</span>
+                <input type="text" [(ngModel)]="formEstudiante.nombres" name="nombresEst">
+            </label>
+            <label class="campo">
+                <span>Apellidos</span>
+                <input type="text" [(ngModel)]="formEstudiante.apellidos" name="apellidosEst">
+            </label>
+            <label class="campo">
+                <span>Fecha de nacimiento</span>
+                <input type="date" [(ngModel)]="formEstudiante.fechaNacimiento" name="fechaNacEst">
+            </label>
+            <label class="campo">
+                <span>Género</span>
+                <select [(ngModel)]="formEstudiante.genero" name="generoEst">
+                    <option value="MASCULINO">Masculino</option>
+                    <option value="FEMENINO">Femenino</option>
+                </select>
+            </label>
+            <label class="campo campo--ancho">
+                <span>Dirección</span>
+                <input type="text" [(ngModel)]="formEstudiante.direccion" name="direccionEst">
+            </label>
+        </div>
+
+        <button class="btn-cambiar" (click)="cambiarEstudiante()">Buscar otro documento</button>
+        }
+
+        @if (errorBusquedaEstudiante()) {
+        <p class="alert">{{ errorBusquedaEstudiante() }}</p>
+        }
+
+        <div class="botones-paso">
+            <span></span>
+            <button class="btn-siguiente" (click)="irAPaso2()">Siguiente</button>
+        </div>
+        }
+
+        <!-- ===== Aquí sigue Paso 2 y Paso 3, en el siguiente mensaje ===== -->
+        <!-- ===== PASO 2: APODERADO ===== -->
+        @if (pasoActual() === 2) {
+        <h2 class="paso-titulo">¿Quién acompaña la matrícula?</h2>
+        <p class="paso-subtitulo">Registra al apoderado que está realizando este trámite</p>
+
+        @if (!apoderadoEncontrado && !mostrarFormApoderadoNuevo()) {
+        <div class="buscar-fila">
+            <input type="text" placeholder="Número de documento del apoderado" [(ngModel)]="documentoApoderado"
+                name="documentoApoderado">
+            <button (click)="buscarApoderado()" [disabled]="buscandoApoderado()">
+                {{ buscandoApoderado() ? 'Buscando...' : 'Buscar' }}
+            </button>
+        </div>
+        }
+
+        @if (apoderadoEncontrado) {
+        <div class="entidad-encontrada">
+            <div>
+                <p class="entidad-encontrada__nombre">{{ apoderadoEncontrado.nombres }} {{ apoderadoEncontrado.apellidos
+                    }}</p>
+                <p class="entidad-encontrada__doc">{{ apoderadoEncontrado.tipoDocumento }}: {{
+                    apoderadoEncontrado.numeroDocumento }}</p>
+            </div>
+            <button class="btn-cambiar" (click)="cambiarApoderado()">Cambiar</button>
+        </div>
+        }
+
+        @if (mostrarFormApoderadoNuevo()) {
+        <div class="aviso-nuevo">Este documento no está registrado. Completa los datos para crear el apoderado:</div>
+
+        <div class="form-grid">
+            <label class="campo">
+                <span>Tipo de documento</span>
+                <select [(ngModel)]="formApoderado.tipoDocumento" name="tipoDocApo">
+                    <option value="DNI">DNI</option>
+                    <option value="CE">CE</option>
+                </select>
+            </label>
+            <label class="campo">
+                <span>Número de documento</span>
+                <input type="text" [(ngModel)]="formApoderado.numeroDocumento" name="numDocApo">
+            </label>
+            <label class="campo">
+                <span>Nombres</span>
+                <input type="text" [(ngModel)]="formApoderado.nombres" name="nombresApo">
+            </label>
+            <label class="campo">
+                <span>Apellidos</span>
+                <input type="text" [(ngModel)]="formApoderado.apellidos" name="apellidosApo">
+            </label>
+            <label class="campo">
+                <span>Teléfono</span>
+                <input type="text" [(ngModel)]="formApoderado.telefono" name="telefonoApo">
+            </label>
+            <label class="campo">
+                <span>Correo</span>
+                <input type="text" [(ngModel)]="formApoderado.email" name="emailApo">
+            </label>
+            <label class="campo campo--ancho">
+                <span>Dirección</span>
+                <input type="text" [(ngModel)]="formApoderado.direccion" name="direccionApo">
+            </label>
+        </div>
+
+        <button class="btn-cambiar" (click)="cambiarApoderado()">Buscar otro documento</button>
+        }
+
+        @if (apoderadoEncontrado || mostrarFormApoderadoNuevo()) {
+        <label class="campo campo--parentesco">
+            <span>Parentesco con el estudiante</span>
+            <input type="text" [(ngModel)]="parentesco" name="parentesco" placeholder="Ej. Madre, Padre, Tío"
+                [disabled]="parentescoExistente()">
+        </label>
+
+        @if (parentescoExistente()) {
+        <p class="aviso-parentesco">Este apoderado ya está vinculado a este estudiante con este parentesco.</p>
+        }
+        }
+
+        @if (errorBusquedaApoderado()) {
+        <p class="alert">{{ errorBusquedaApoderado() }}</p>
+        }
+
+        <div class="botones-paso">
+            <button class="btn-volver" (click)="volverPaso(1)">Volver</button>
+            <button class="btn-siguiente" (click)="irAPaso3()">Siguiente</button>
+        </div>
+        }
+
+        <!-- ===== PASO 3: DATOS DE MATRÍCULA + CONFIRMAR ===== -->
+        @if (pasoActual() === 3) {
+        <h2 class="paso-titulo">Datos de la matrícula</h2>
+
+        <div class="form-grid">
+            <label class="campo">
+                <span>Periodo</span>
+                <input type="number" [(ngModel)]="periodo" name="periodo">
+            </label>
+            <label class="campo">
+                <span>Nivel</span>
+                <select [(ngModel)]="nivel" name="nivel">
+                    <option value="" disabled>Selecciona</option>
+                    <option value="INICIAL">Inicial</option>
+                    <option value="PRIMARIA">Primaria</option>
+                    <option value="SECUNDARIA">Secundaria</option>
+                </select>
+            </label>
+            <label class="campo">
+                <span>Grado</span>
+                <input type="number" [(ngModel)]="grado" name="grado" min="1" max="6">
+            </label>
+            <label class="campo">
+                <span>Sección</span>
+                <input type="text" [(ngModel)]="seccion" name="seccion" placeholder="Ej. A">
+            </label>
+            <label class="campo">
+                <span>Fecha de matrícula</span>
+                <input type="date" [(ngModel)]="fechaMatricula" name="fechaMatricula">
+            </label>
+            <label class="campo">
+                <span>Tipo de matrícula</span>
+                <select [(ngModel)]="tipoMatricula" name="tipoMatricula">
+                    <option value="" disabled>Selecciona</option>
+                    <option value="INGRESANTE">Ingresante</option>
+                    <option value="PROMOVIDO">Promovido</option>
+                    <option value="REPITENTE">Repitente</option>
+                    <option value="TRASLADO">Traslado</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="resumen">
+            <h3 class="resumen__titulo">Resumen</h3>
+            <div class="resumen__fila"><span>Estudiante</span><strong>{{ nombreEstudianteResumen() }}</strong></div>
+            <div class="resumen__fila"><span>Apoderado</span><strong>{{ nombreApoderadoResumen() }} ({{ parentesco
+                    }})</strong></div>
+            <div class="resumen__fila"><span>Periodo</span><strong>{{ periodo }}</strong></div>
+            <div class="resumen__fila"><span>Nivel / Grado / Sección</span><strong>{{ nivel }} - {{ grado }}{{ seccion
+                    }}</strong></div>
+        </div>
+
+        @if (errorGeneral()) {
+        <p class="alert">{{ errorGeneral() }}</p>
+        }
+
+        <div class="botones-paso">
+            <button class="btn-volver" (click)="volverPaso(2)">Volver</button>
+            <button class="btn-confirmar" [disabled]="enviando()" (click)="confirmarMatricula()">
+                {{ enviando() ? 'Matriculando...' : 'Confirmar matrícula' }}
+            </button>
+        </div>
+        }
+    </div>
+    }
+
+    @if (matriculaExitosa()) {
+    <div class="tarjeta-exito">
+        <div class="tarjeta-exito__icono">
+            <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M8 12l3 3 5-6" />
+            </svg>
+        </div>
+        <h2>¡Matrícula registrada!</h2>
+        <p>{{ nombreEstudianteResumen() }} ha sido matriculado correctamente para el periodo {{ periodo }}.</p>
+
+        <p class="tarjeta-exito__nota">
+            ¿Este estudiante necesita otro apoderado registrado?
+            <a (click)="irAEstudiantes()">Ir a Estudiantes</a>
+        </p>
+
+        <div class="tarjeta-exito__botones">
+            <button class="btn-volver" (click)="irAMatriculas()">Ver todas las matrículas</button>
+            <button class="btn-confirmar" (click)="matricularOtro()">Matricular a otro</button>
+        </div>
+    </div>
+    }
+</div>

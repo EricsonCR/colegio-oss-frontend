@@ -1,0 +1,72 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Apoderados</h1>
+            <p>Gestiona los apoderados registrados en el sistema</p>
+        </div>
+        <button class="btn-nuevo" (click)="abrirModalCrear()">+ Nuevo apoderado</button>
+    </div>
+
+    <nav class="sub-nav">
+        <a routerLink="/estudiantes" class="sub-nav__item">Estudiantes</a>
+        <span class="sub-nav__item sub-nav__item--activo">Apoderados</span>
+    </nav>
+
+    <label class="filtro-check">
+        <input type="checkbox" [(ngModel)]="incluirInactivos" (change)="onToggleInactivos()">
+        <span>Incluir inactivos</span>
+    </label>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="apoderados()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay apoderados registrados" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-form-modal [titulo]="modalTitulo" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardar($event)" (cancelar)="modalAbierto.set(false)">
+    </app-form-modal>
+    }
+
+    @if (modalDetalleAbierto()) {
+    <div class="modal-overlay" (click)="modalDetalleAbierto.set(false)">
+        <div class="modal-card modal-card--detalle" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">{{ apoderadoDetalle?.nombres }} {{ apoderadoDetalle?.apellidos }}</h3>
+
+            <div class="detalle-grid">
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Tipo de documento</span>
+                    <span class="detalle-item__valor">{{ apoderadoDetalle?.tipoDocumento }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Número de documento</span>
+                    <span class="detalle-item__valor">{{ apoderadoDetalle?.numeroDocumento }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Teléfono</span>
+                    <span class="detalle-item__valor">{{ apoderadoDetalle?.telefono || '—' }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Correo</span>
+                    <span class="detalle-item__valor">{{ apoderadoDetalle?.email || '—' }}</span>
+                </div>
+                <div class="detalle-item detalle-item--ancho">
+                    <span class="detalle-item__label">Dirección</span>
+                    <span class="detalle-item__valor">{{ apoderadoDetalle?.direccion || '—' }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Estado</span>
+                    <span class="detalle-item__valor">{{ apoderadoDetalle?.activo ? 'Activo' : 'Inactivo' }}</span>
+                </div>
+            </div>
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar" (click)="modalDetalleAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,153 @@
+<div class="tabla-contenedor">
+
+    <div class="tabla-toolbar">
+        <div class="buscador">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input type="text" placeholder="Buscar..." [value]="busqueda()"
+                (input)="onBuscar($any($event.target).value)">
+        </div>
+    </div>
+
+    <div class="tabla-scroll">
+        <table class="tabla">
+            <thead>
+                <tr>
+                    @for (col of columns(); track col.key) {
+                    <th [class.ordenable]="col.sortable" [class.col-prioridad-2]="col.prioridad === 2"
+                        [class.col-prioridad-3]="col.prioridad === 3" (click)="onOrdenar(col)">
+                        <span class="th-contenido">
+                            {{ col.label }}
+                            @if (col.sortable) {
+                            <span class="th-icono-orden" [class.activo]="columnaOrden() === col.key">
+                                @if (columnaOrden() === col.key && !ordenAscendente()) {
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M6 9l6 6 6-6" />
+                                </svg>
+                                } @else {
+                                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor"
+                                    stroke-width="2.5">
+                                    <path d="M18 15l-6-6-6 6" />
+                                </svg>
+                                }
+                            </span>
+                            }
+                        </span>
+                    </th>
+                    }
+                    @if (actions().length > 0) {
+                    <th class="th-acciones">Acciones</th>
+                    }
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (loading()) {
+                @for (i of [1,2,3,4]; track i) {
+                <tr class="fila-skeleton">
+                    @for (col of columns(); track col.key) {
+                    <td [class.col-prioridad-2]="col.prioridad === 2" [class.col-prioridad-3]="col.prioridad === 3">
+                        <div class="skeleton-bar"></div>
+                    </td>
+                    }
+                    @if (actions().length > 0) {
+                    <td>
+                        <div class="skeleton-bar skeleton-bar--corta"></div>
+                    </td>
+                    }
+                </tr>
+                }
+                } @else if (datosPagina().length === 0) {
+                <tr>
+                    <td class="celda-vacia" [attr.colspan]="columns().length + (actions().length > 0 ? 1 : 0)">
+                        <div class="vacio">
+                            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor"
+                                stroke-width="1.5">
+                                <rect x="3" y="4" width="18" height="16" rx="2" />
+                                <path d="M3 10h18M8 4v16" />
+                            </svg>
+                            <p>{{ emptyMessage() }}</p>
+                        </div>
+                    </td>
+                </tr>
+                } @else {
+                @for (row of datosPagina(); track row) {
+                <tr>
+                    @for (col of columns(); track col.key) {
+                    <td [class.col-prioridad-2]="col.prioridad === 2" [class.col-prioridad-3]="col.prioridad === 3">
+                        @switch (col.type) {
+                        @case ('badge') {
+                        <span class="badge" [style.color]="obtenerBadge(col, row[col.key]).color"
+                            [style.background]="obtenerBadge(col, row[col.key]).bg">
+                            {{ row[col.key] }}
+                        </span>
+                        }
+                        @case ('date') {
+                        {{ row[col.key] | date:'dd/MM/yyyy' }}
+                        }
+                        @default {
+                        {{ row[col.key] ?? '—' }}
+                        }
+                        }
+                    </td>
+                    }
+                    @if (actions().length > 0) {
+                    <td class="celda-acciones">
+                        <button class="btn-kebab" (click)="toggleMenu(row, $event)" aria-label="Más acciones">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+                                <circle cx="12" cy="5" r="1.8" />
+                                <circle cx="12" cy="12" r="1.8" />
+                                <circle cx="12" cy="19" r="1.8" />
+                            </svg>
+                        </button>
+                    </td>
+                    }
+                </tr>
+                }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!loading() && datosFiltrados().length > 0) {
+    <div class="tabla-footer">
+        <span class="footer-info">
+            {{ datosFiltrados().length }} registro(s) — página {{ paginaActual() }} de {{ totalPaginas() }}
+        </span>
+
+        <div class="paginacion">
+            <button class="btn-pag" [disabled]="paginaActual() === 1" (click)="irAPagina(paginaActual() - 1)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M15 18l-6-6 6-6" />
+                </svg>
+            </button>
+            <span class="pag-actual">{{ paginaActual() }}</span>
+            <button class="btn-pag" [disabled]="paginaActual() === totalPaginas()"
+                (click)="irAPagina(paginaActual() + 1)">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M9 18l6-6-6-6" />
+                </svg>
+            </button>
+        </div>
+    </div>
+    }
+    @if (menuAbiertoPara() !== null) {
+    <div class="acciones-modal-overlay" (click)="cerrarMenu()">
+        <div class="acciones-modal" (click)="$event.stopPropagation()">
+            <h4 class="acciones-modal__titulo">Acciones</h4>
+            <div class="acciones-modal__lista">
+                @for (act of accionesVisibles(menuAbiertoPara()); track act.id) {
+                <button class="acciones-modal__item" [style.color]="act.color ?? 'var(--color-ink)'"
+                    (click)="ejecutarAccion(act.id, menuAbiertoPara())">
+                    {{ act.label }}
+                </button>
+                }
+            </div>
+            <button class="acciones-modal__cerrar" (click)="cerrarMenu()">Cancelar</button>
+        </div>
+    </div>
+    }
+</div>

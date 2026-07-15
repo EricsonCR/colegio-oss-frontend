@@ -1,0 +1,104 @@
+<div class="layout" [class.layout--colapsado]="colapsado()" [class.layout--movil-abierto]="menuMovilAbierto()">
+
+    <div class="overlay" (click)="cerrarMenuMovil()"></div>
+
+    <aside class="sidebar">
+        <div class="sidebar__header">
+            <div class="sidebar__seal">OSS</div>
+            <span class="sidebar__nombre">Colegio OSS</span>
+        </div>
+
+        <button class="sidebar__toggle" (click)="toggleSidebar()" aria-label="Colapsar menú">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M15 18l-6-6 6-6" />
+            </svg>
+        </button>
+
+        <nav class="sidebar__nav">
+            @for (item of menuVisible; track item.label) {
+            <a class="sidebar__item" [routerLink]="item.ruta" [title]="item.label">
+                <span class="sidebar__icon">
+                    @switch (item.icon) {
+                    @case ('home') {
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 11l9-8 9 8M5 10v10h14V10" />
+                    </svg>
+                    }
+                    @case ('users') {
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="9" cy="7" r="3" />
+                        <path d="M2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 11a3 3 0 100-6M23 21v-2a4 4 0 00-3-3.87" />
+                    </svg>
+                    }
+                    @case ('shield') {
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6l8-4z" />
+                    </svg>
+                    }
+                    @case ('book') {
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4h13a3 3 0 013 3v13H7a3 3 0 01-3-3V4z" />
+                        <path d="M4 4v16" />
+                    </svg>
+                    }
+                    @case ('clipboard') {
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="5" y="4" width="14" height="17" rx="2" />
+                        <path d="M9 2h6v4H9zM9 11h6M9 15h6" />
+                    </svg>
+                    }
+                    @case ('calendar') {
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                    </svg>
+                    }
+                    }
+                </span>
+                <span class="sidebar__label">{{ item.label }}</span>
+            </a>
+            }
+        </nav>
+
+        <div class="sidebar__bottom">
+            <a class="sidebar__item" title="Mi cuenta">
+                <span class="sidebar__icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+                    </svg>
+                </span>
+                <span class="sidebar__label">Mi cuenta</span>
+            </a>
+
+            <button class="sidebar__logout" (click)="logout()">
+                <span class="sidebar__icon">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9" />
+                    </svg>
+                </span>
+                <span class="sidebar__label">Cerrar sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="topbar__hamburguesa" (click)="toggleMenuMovil()" aria-label="Abrir menú">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12h18M3 6h18M3 18h18" />
+                </svg>
+            </button>
+            <div class="topbar__usuario">
+                <span class="topbar__nombre">{{ nombre }}</span>
+                <span class="topbar__rol">{{ rol }}</span>
+            </div>
+        </header>
+
+        <main class="content">
+            <router-outlet></router-outlet>
+        </main>
+    </div>
+
+</div>

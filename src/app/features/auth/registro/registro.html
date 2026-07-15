@@ -1,0 +1,121 @@
+<div class="portal">
+    <aside class="portal__brand">
+        <div class="seal">OSS</div>
+        <h1 class="portal__name">Colegio OSS</h1>
+        <p class="portal__tagline">Crear cuenta</p>
+    </aside>
+
+    <main class="portal__form-side">
+        <form class="form-card" (ngSubmit)="onRegistrar()">
+            <h2 class="form-card__title">Registro</h2>
+            <p class="form-card__subtitle">Completa tus datos para crear tu cuenta</p>
+
+            @if (mensajeExito()) {
+            <div class="exito">
+                <p>{{ mensajeExito() }}</p>
+                <button type="button" class="button button--secundario" (click)="irALogin()">Ir a iniciar
+                    sesión</button>
+            </div>
+            } @else {
+
+            <label class="field">
+                <span class="field__label">¿Quién eres?</span>
+                <select class="field__input" [(ngModel)]="rolSolicitado" name="rolSolicitado" required>
+                    <option value="" disabled selected>Selecciona una opción</option>
+                    <option value="ESTUDIANTE">Estudiante</option>
+                    <option value="DOCENTE">Docente</option>
+                    <option value="APODERADO">Apoderado / Padre de familia</option>
+                </select>
+            </label>
+
+            <label class="field">
+                <span class="field__label">Nombre completo</span>
+                <input class="field__input" type="text" [(ngModel)]="nombreCompleto" name="nombreCompleto" required>
+            </label>
+
+            <div class="field-grupo">
+                <label class="field field--corto">
+                    <span class="field__label">Documento</span>
+                    <select class="field__input" [(ngModel)]="tipoDocumento" name="tipoDocumento" required>
+                        <option value="DNI">DNI</option>
+                        <option value="CE">CE</option>
+                    </select>
+                </label>
+
+                <label class="field field--largo">
+                    <span class="field__label">Número</span>
+                    <input class="field__input" type="text" [(ngModel)]="numeroDocumento" name="numeroDocumento"
+                        required>
+                </label>
+            </div>
+
+            <label class="field">
+                <span class="field__label">Correo electrónico</span>
+                <input class="field__input" type="email" [(ngModel)]="email" name="email" required autocomplete="email">
+            </label>
+
+            <label class="field">
+                <span class="field__label">Contraseña</span>
+                <div class="field__con-icono">
+                    <input class="field__input" [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="password"
+                        name="password" required autocomplete="new-password">
+                    <button type="button" class="field__icono-boton" (click)="toggleMostrarPassword()"
+                        [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                        @if (mostrarPassword()) {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.6 21.6 0 015.06-6.94M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a21.6 21.6 0 01-3.22 4.44M14.12 14.12a3 3 0 11-4.24-4.24" />
+                            <path d="M1 1l22 22" />
+                        </svg>
+                        } @else {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        }
+                    </button>
+                </div>
+            </label>
+
+            <label class="field">
+                <span class="field__label">Repetir contraseña</span>
+                <div class="field__con-icono">
+                    <input class="field__input" [type]="mostrarRepetirPassword() ? 'text' : 'password'"
+                        [(ngModel)]="repetirPassword" name="repetirPassword" required autocomplete="new-password">
+                    <button type="button" class="field__icono-boton" (click)="toggleMostrarRepetirPassword()"
+                        [attr.aria-label]="mostrarRepetirPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                        @if (mostrarRepetirPassword()) {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.6 21.6 0 015.06-6.94M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a21.6 21.6 0 01-3.22 4.44M14.12 14.12a3 3 0 11-4.24-4.24" />
+                            <path d="M1 1l22 22" />
+                        </svg>
+                        } @else {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        }
+                    </button>
+                </div>
+            </label>
+
+            <button class="button" type="submit" [disabled]="cargando()">
+                {{ cargando() ? 'Creando cuenta…' : 'Crear cuenta' }}
+            </button>
+
+            @if (error()) {
+            <p class="alert">{{ error() }}</p>
+            }
+
+            <p class="enlace">
+                ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+            </p>
+            }
+        </form>
+    </main>
+</div>

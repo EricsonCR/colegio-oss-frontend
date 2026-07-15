@@ -1,59 +1,128 @@
-# ColegioOssFrontendV2
+# Colegio OSS - Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.19.
+Frontend en Angular para el sistema de gestión del colegio. Cubre completamente las Historias de Usuario HU-01 a HU-06 (Autenticación, Roles y Permisos, y Matrícula), consumiendo la API del [backend](../ColegioOSSBackend01).
 
-## Development server
+## Stack tecnológico
 
-To start a local development server, run:
+- **Angular 21** (standalone components, sin NgModules)
+- **Signals** (`signal`, `computed`) para manejo de estado reactivo
+- **CSS puro** (sin frameworks de estilos)
+- Fuentes: `Source Serif 4` (títulos) + `Inter` (interfaz), vía Google Fonts
 
-```bash
-ng serve
-```
+## Requisitos previos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+- **Node.js** (versión compatible con Angular 21)
+- **Angular CLI 21**: `npm install -g @angular/cli@21`
+- El [backend](../ColegioOSSBackend01) corriendo en `http://localhost:8080` (o ajustar `environment.ts`)
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Cómo levantar el proyecto
 
 ```bash
-ng generate --help
+npm install
+ng serve -o
 ```
 
-## Building
+Se abre automáticamente en `http://localhost:4200`.
 
-To build the project run:
+## Configuración del entorno
 
-```bash
-ng build
+Archivos en `src/environments/`:
+
+- `environment.development.ts` — usado en desarrollo (`ng serve`)
+- `environment.ts` — usado en producción (`ng build`)
+
+Ambos contienen:
+```typescript
+export const environment = {
+  apiUrl: 'http://localhost:8080/api'
+};
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Al desplegar a producción, cambia `apiUrl` en `environment.ts` por la URL real del backend (ej. Railway).
 
-## Running unit tests
+## Estructura del proyecto
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```
+src/app/
+├── core/
+│   ├── guards/          → auth.guard.ts (protege rutas privadas)
+│   ├── interceptors/    → auth.interceptor.ts (agrega el JWT a cada request)
+│   ├── interfaces/      → tipos TypeScript (auth, usuario, rol, estudiante, matricula)
+│   └── services/        → un service por dominio (Auth, Usuario, Rol, Permiso,
+│                           Estudiante, Apoderado, Matricular, Matricula)
+├── features/
+│   ├── auth/             → login, registro, olvide-password, restablecer-password
+│   ├── dashboard/        → dashboard (layout con sidebar) + inicio (bienvenida)
+│   ├── usuarios/         → gestión de usuarios (HU-03)
+│   ├── roles-permisos/   → roles, permisos (HU-03)
+│   ├── estudiantes-apoderados/ → estudiantes, apoderados (HU-04, HU-05)
+│   └── matricula/        → matricular (HU-04), matriculas (HU-06)
+└── shared/
+    ├── components/       → data-table, form-modal, select-modal (reutilizables)
+    └── interfaces/       → tipos de los componentes compartidos
 ```
 
-## Running end-to-end tests
+## Roles y accesos
 
-For end-to-end (e2e) testing, run:
+El login es único (sin selector de tipo de usuario) — el backend determina el rol real de la cuenta. El sidebar muestra solo las opciones de menú permitidas según el rol devuelto:
 
-```bash
-ng e2e
+| Rol | Accesos |
+|---|---|
+| `ADMIN` | Todo: Usuarios, Roles y Permisos, Matrícula, Estudiantes |
+| `ADMINISTRATIVO` | Matrícula, Estudiantes |
+| `DOCENTE` | Estudiantes (Notas y Asistencia, cuando existan) |
+| `ESTUDIANTE` / `APODERADO` | Notas y Asistencia (cuando existan) |
+
+## Funcionalidades por etapa
+
+| Etapa | HU | Contenido | Estado |
+|---|---|---|---|
+| 1 | — | Base técnica: routing, interceptor JWT, guard, dashboard con sidebar colapsable y responsive | ✅ |
+| 2 | HU-01, HU-02 | Login, registro (con selector de rol y documento), recuperar/restablecer contraseña | ✅ |
+| — | — | Componente de tabla reutilizable: búsqueda, orden, paginación, badges de estado, menú de acciones, columnas responsive por prioridad | ✅ |
+| 3 | HU-03 | Gestión de usuarios: listar con filtros, aprobar pendientes, cambiar rol, activar/desactivar/bloquear | ✅ |
+| 4 | HU-03 | CRUD de Roles y Permisos, asignación de permisos a roles (con buscador y grid) | ✅ |
+| 5 | HU-04, HU-05 | CRUD de Estudiantes y Apoderados, gestión de la relación entre ambos (agregar/quitar, marcar principal) | ✅ |
+| 6 | HU-04 | Matricular: flujo guiado de 3 pasos (estudiante, apoderado, datos académicos) con búsqueda/creación en línea | ✅ |
+| 7 | HU-06 | Consultar y editar matrículas: filtros, ver detalle, editar, retirar, trasladar | ✅ |
+
+## Componentes reutilizables
+
+### `app-data-table`
+Tabla genérica usada en todas las pantallas de listado (Usuarios, Roles, Permisos, Estudiantes, Apoderados, Matrículas). Recibe columnas, datos y acciones configurables por `@Input()` signal (`input()`), y emite un evento único `(action)` con el id de la acción y la fila.
+
+```html
+<app-data-table
+  [columns]="columnas"
+  [data]="items()"
+  [actions]="acciones"
+  [loading]="cargando()"
+  (action)="onAccion($event)">
+</app-data-table>
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Soporta columnas tipo `text`, `badge` (con colores configurables por valor) y `date`. Las acciones se muestran en un modal centrado (no un dropdown flotante, por temas de scroll dentro de la tabla). Columnas con `prioridad: 2 | 3` se ocultan progresivamente en pantallas chicas.
 
-## Additional Resources
+### `app-form-modal`
+Modal de formulario genérico para crear/editar registros simples (Permiso, Rol, Estudiante, Apoderado). Los campos se configuran por `@Input()`, soporta `text`, `textarea` y `select`.
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+### `app-select-modal`
+Modal simple de selección única (usado para aprobar usuarios / cambiar rol).
+
+## Decisiones de diseño relevantes
+
+- **Matricular pide un solo apoderado** (el que acompaña el trámite), no una lista — si el estudiante necesita más apoderados, se gestionan después desde la pantalla de Estudiantes. Simplifica el flujo sin perder funcionalidad, ya que el backend igual acepta un array de un solo elemento.
+- **Roles y Permisos, Estudiantes y Apoderados** comparten pantalla con sub-navegación (pestañas), no rutas totalmente independientes sin relación visual — mismo patrón en ambos pares.
+- **El campo de parentesco se autocompleta y bloquea** si el apoderado ya tenía una relación previa con el estudiante que se está matriculando (evita pisar un dato ya definido).
+- **`localStorage`** se usa para guardar el token, refresh token, rol y nombre del usuario — no hay problema de uso aquí porque este es un proyecto real (a diferencia de artifacts de chat, donde `localStorage` está prohibido).
+
+## Pendiente
+
+- Notas y Asistencia (HU-07 a HU-12) — depende de que el backend defina las entidades académicas (Aula, Curso, etc.)
+- Pantalla de "Ajustes de cuenta" (el ítem ya existe en el sidebar, sin funcionalidad todavía)
+- No hay pantalla para que un admin cree un usuario directamente (el backend tampoco lo soporta hoy — ver README del backend)
+- Despliegue en producción (Vercel u otro) — pendiente de decidir
+
+## Advertencias conocidas del compilador
+
+Angular puede marcar advertencias `NG8107` (optional chaining innecesario) en plantillas donde el tipo ya garantiza que un valor no es `null` en ese punto del flujo (por ejemplo, dentro de un modal que solo se abre después de asignar el dato). No son errores, no bloquean el build; si aparecen, basta con quitar el `?.` redundante en la expresión señalada.

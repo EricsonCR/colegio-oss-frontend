@@ -1,0 +1,60 @@
+<div class="portal">
+    <aside class="portal__brand">
+        <div class="seal">OSS</div>
+        <h1 class="portal__name">Colegio OSS</h1>
+        <p class="portal__tagline">Iniciar sesión</p>
+    </aside>
+
+    <main class="portal__form-side">
+        <form class="form-card" (ngSubmit)="onLogin()">
+            <h2 class="form-card__title">Bienvenido</h2>
+            <p class="form-card__subtitle">Ingresa tus credenciales para acceder al sistema</p>
+
+            <label class="field">
+                <span class="field__label">Usuario</span>
+                <input class="field__input" type="text" [(ngModel)]="username" name="username" required
+                    autocomplete="username">
+            </label>
+
+            <label class="field">
+                <span class="field__label">Contraseña</span>
+                <div class="field__con-icono">
+                    <input class="field__input" [type]="mostrarPassword() ? 'text' : 'password'" [(ngModel)]="password"
+                        name="password" required autocomplete="current-password">
+                    <button type="button" class="field__icono-boton" (click)="toggleMostrarPassword()"
+                        [attr.aria-label]="mostrarPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+                        @if (mostrarPassword()) {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path
+                                d="M17.94 17.94A10.94 10.94 0 0112 20c-7 0-11-8-11-8a21.6 21.6 0 015.06-6.94M9.9 4.24A10.94 10.94 0 0112 4c7 0 11 8 11 8a21.6 21.6 0 01-3.22 4.44M14.12 14.12a3 3 0 11-4.24-4.24" />
+                            <path d="M1 1l22 22" />
+                        </svg>
+                        } @else {
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        }
+                    </button>
+                </div>
+            </label>
+
+            <button class="button" type="submit" [disabled]="cargando()">
+                {{ cargando() ? 'Ingresando…' : 'Ingresar' }}
+            </button>
+
+            @if (error()) {
+            <p class="alert">{{ error() }}</p>
+            }
+
+            <p class="enlace">
+                ¿No tienes cuenta? <a routerLink="/registro">Regístrate aquí</a>
+            </p>
+            <p class="enlace">
+                <a routerLink="/olvide-password">¿Olvidaste tu contraseña?</a>
+            </p>
+        </form>
+    </main>
+</div>

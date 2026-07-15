@@ -1,0 +1,179 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Estudiantes</h1>
+            <p>Gestiona los estudiantes registrados y sus apoderados</p>
+        </div>
+        <button class="btn-nuevo" (click)="abrirModalCrear()">+ Nuevo estudiante</button>
+    </div>
+
+    <nav class="sub-nav">
+        <span class="sub-nav__item sub-nav__item--activo">Estudiantes</span>
+        <a routerLink="/apoderados" class="sub-nav__item">Apoderados</a>
+    </nav>
+
+    <label class="filtro-check">
+        <input type="checkbox" [(ngModel)]="incluirInactivos" (change)="onToggleInactivos()">
+        <span>Incluir inactivos</span>
+    </label>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="estudiantes()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay estudiantes registrados" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-form-modal [titulo]="modalTitulo" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardar($event)" (cancelar)="modalAbierto.set(false)">
+    </app-form-modal>
+    }
+
+    @if (modalApoderadosAbierto()) {
+    <div class="modal-overlay" (click)="modalApoderadosAbierto.set(false)">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">Apoderados de "{{ estudianteViendo?.nombres }} {{ estudianteViendo?.apellidos }}"
+            </h3>
+
+            @if (cargandoApoderados()) {
+            <p class="modal-info">Cargando...</p>
+            } @else {
+
+            @if (apoderadosAsignados().length === 0) {
+            <p class="modal-info">Este estudiante no tiene apoderados asignados</p>
+            } @else {
+            <div class="lista-apoderados">
+                @for (asignado of apoderadosAsignados(); track asignado.apoderado.id) {
+                <div class="apoderado-card">
+                    <div class="apoderado-card__info">
+                        <span class="apoderado-card__nombre">
+                            {{ asignado.apoderado.nombres }} {{ asignado.apoderado.apellidos }}
+                            @if (asignado.esPrincipal) {
+                            <span class="chip-principal">Principal</span>
+                            }
+                        </span>
+                        <span class="apoderado-card__detalle">{{ asignado.parentesco }} · {{
+                            asignado.apoderado.numeroDocumento }}</span>
+                    </div>
+                    <button class="btn-quitar" (click)="quitarApoderado(asignado.apoderado.id)">Quitar</button>
+                </div>
+                }
+            </div>
+            }
+
+            @if (!mostrarAgregarApoderado()) {
+            <button class="btn-agregar-apoderado" (click)="mostrarAgregarApoderado.set(true)">+ Agregar
+                apoderado</button>
+            } @else {
+            <div class="form-agregar">
+                <h4>Agregar apoderado</h4>
+
+                <div class="buscar-fila">
+                    <input type="text" placeholder="Número de documento del apoderado" [(ngModel)]="documentoBuscado"
+                        name="documentoBuscado">
+                    <button (click)="buscarApoderadoPorDocumento()" [disabled]="buscandoApoderado()">Buscar</button>
+                </div>
+
+                @if (apoderadoEncontrado) {
+                <div class="apoderado-encontrado">
+                    <p><strong>{{ apoderadoEncontrado.nombres }} {{ apoderadoEncontrado.apellidos }}</strong></p>
+                    <p class="apoderado-encontrado__doc">{{ apoderadoEncontrado.numeroDocumento }}</p>
+
+                    <label class="campo-mini">
+                        <span>Parentesco</span>
+                        <input type="text" [(ngModel)]="parentescoNuevo" name="parentescoNuevo"
+                            placeholder="Ej. Madre, Padre, Tío">
+                    </label>
+
+                    <label class="checkbox-mini">
+                        <input type="checkbox" [(ngModel)]="esPrincipalNuevo" name="esPrincipalNuevo">
+                        <span>Marcar como apoderado principal</span>
+                    </label>
+
+                    <button class="btn-confirmar-agregar" (click)="confirmarAgregarApoderado()">Confirmar</button>
+                </div>
+                }
+
+                @if (errorAgregar()) {
+                <p class="alert alert--mini">{{ errorAgregar() }}</p>
+                }
+
+                <button class="btn-cancelar-agregar" (click)="mostrarAgregarApoderado.set(false)">Cancelar</button>
+            </div>
+            }
+            }
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar"
+                    (click)="modalApoderadosAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (modalDetalleAbierto()) {
+    <div class="modal-overlay" (click)="modalDetalleAbierto.set(false)">
+        <div class="modal-card modal-card--detalle" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">{{ estudianteDetalle?.nombres }} {{ estudianteDetalle?.apellidos }}</h3>
+
+            <div class="detalle-grid">
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Tipo de documento</span>
+                    <span class="detalle-item__valor">{{ estudianteDetalle?.tipoDocumento }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Número de documento</span>
+                    <span class="detalle-item__valor">{{ estudianteDetalle?.numeroDocumento }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Fecha de nacimiento</span>
+                    <span class="detalle-item__valor">{{ estudianteDetalle?.fechaNacimiento || '—' }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Género</span>
+                    <span class="detalle-item__valor">{{ estudianteDetalle?.genero || '—' }}</span>
+                </div>
+                <div class="detalle-item detalle-item--ancho">
+                    <span class="detalle-item__label">Dirección</span>
+                    <span class="detalle-item__valor">{{ estudianteDetalle?.direccion || '—' }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Estado</span>
+                    <span class="detalle-item__valor">{{ estudianteDetalle?.activo ? 'Activo' : 'Inactivo' }}</span>
+                </div>
+            </div>
+
+            <div class="detalle-apoderados">
+                <h4 class="detalle-apoderados__titulo">Apoderados</h4>
+
+                @if (cargandoApoderadosDetalle()) {
+                <p class="modal-info">Cargando...</p>
+                } @else if (apoderadosDetalle().length === 0) {
+                <p class="modal-info">No tiene apoderados asignados</p>
+                } @else {
+                <div class="detalle-apoderados__lista">
+                    @for (asignado of apoderadosDetalle(); track asignado.apoderado.id) {
+                    <div class="detalle-apoderado-item">
+                        <span class="detalle-apoderado-item__nombre">
+                            {{ asignado.apoderado.nombres }} {{ asignado.apoderado.apellidos }}
+                            @if (asignado.esPrincipal) {
+                            <span class="chip-principal">Principal</span>
+                            }
+                        </span>
+                        <span class="detalle-apoderado-item__detalle">{{ asignado.parentesco }} · {{
+                            asignado.apoderado.numeroDocumento }}</span>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar" (click)="modalDetalleAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

@@ -1,0 +1,33 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Permisos</h1>
+            <p>Gestiona los permisos disponibles en el sistema</p>
+        </div>
+        <button class="btn-nuevo" (click)="abrirModalCrear()">+ Nuevo permiso</button>
+    </div>
+
+    <nav class="sub-nav">
+        <a routerLink="/roles" class="sub-nav__item">Roles</a>
+        <span class="sub-nav__item sub-nav__item--activo">Permisos</span>
+    </nav>
+
+    <label class="filtro-check">
+        <input type="checkbox" [(ngModel)]="incluirInactivos" (change)="onToggleInactivos()">
+        <span>Incluir inactivos</span>
+    </label>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="permisos()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay permisos registrados" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-form-modal [titulo]="modalTitulo" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardar($event)" (cancelar)="modalAbierto.set(false)">
+    </app-form-modal>
+    }
+</div>

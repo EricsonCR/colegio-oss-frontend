@@ -1,0 +1,69 @@
+:host {
+    --color-navy: #16233F;
+    --color-accent: #3D5A96;
+    --color-ink: #1C1C1C;
+    --color-muted: #8B8578;
+
+    display: block;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.pagina__header {
+    margin-bottom: 24px;
+}
+
+.pagina__header h1 {
+    font-family: 'Source Serif 4', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin: 0 0 4px;
+}
+
+.pagina__header p {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin: 0;
+}
+
+.filtros {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.filtro {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.filtro span {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-muted);
+}
+
+.filtro select {
+    padding: 8px 12px;
+    border: 1px solid #D8D4C8;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    min-width: 160px;
+}
+
+.filtro select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+.alert {
+    padding: 10px 14px;
+    background: #FBEAEA;
+    color: #A83232;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 16px;
+}

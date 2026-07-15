@@ -1,0 +1,115 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Matrículas</h1>
+            <p>Consulta y gestiona las matrículas registradas</p>
+        </div>
+        <button class="btn-nuevo" (click)="irAMatricular()">+ Nueva matrícula</button>
+    </div>
+
+    <div class="filtros">
+        <label class="filtro">
+            <span>Periodo</span>
+            <input type="number" [(ngModel)]="filtroPeriodo" (change)="onFiltroChange()" placeholder="Ej. 2026">
+        </label>
+        <label class="filtro">
+            <span>Nivel</span>
+            <select [(ngModel)]="filtroNivel" (change)="onFiltroChange()">
+                <option value="">Todos</option>
+                <option value="INICIAL">Inicial</option>
+                <option value="PRIMARIA">Primaria</option>
+                <option value="SECUNDARIA">Secundaria</option>
+            </select>
+        </label>
+        <label class="filtro">
+            <span>Grado</span>
+            <input type="number" [(ngModel)]="filtroGrado" (change)="onFiltroChange()" min="1" max="6">
+        </label>
+        <label class="filtro">
+            <span>Estado</span>
+            <select [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
+                <option value="">Todos</option>
+                <option value="ACTIVA">Activa</option>
+                <option value="RETIRADA">Retirada</option>
+                <option value="TRASLADADA">Trasladada</option>
+            </select>
+        </label>
+    </div>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="matriculas()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay matrículas que coincidan con los filtros" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalDetalleAbierto()) {
+    <div class="modal-overlay" (click)="modalDetalleAbierto.set(false)">
+        <div class="modal-card modal-card--detalle" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">Matrícula de {{ matriculaDetalle?.estudiante?.nombres }} {{
+                matriculaDetalle?.estudiante?.apellidos }}</h3>
+
+            <div class="detalle-grid">
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Documento</span>
+                    <span class="detalle-item__valor">{{ matriculaDetalle?.estudiante?.numeroDocumento }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Periodo</span>
+                    <span class="detalle-item__valor">{{ matriculaDetalle?.periodo }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Nivel / Grado / Sección</span>
+                    <span class="detalle-item__valor">{{ matriculaDetalle?.nivel }} - {{ matriculaDetalle?.grado }}{{
+                        matriculaDetalle?.seccion }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Tipo de matrícula</span>
+                    <span class="detalle-item__valor">{{ matriculaDetalle?.tipoMatricula }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Fecha de matrícula</span>
+                    <span class="detalle-item__valor">{{ matriculaDetalle?.fechaMatricula }}</span>
+                </div>
+                <div class="detalle-item">
+                    <span class="detalle-item__label">Estado</span>
+                    <span class="detalle-item__valor">{{ matriculaDetalle?.estado }}</span>
+                </div>
+            </div>
+
+            <div class="detalle-apoderados">
+                <h4 class="detalle-apoderados__titulo">Apoderados</h4>
+                @if (!matriculaDetalle?.apoderados?.length) {
+                <p class="modal-info">No tiene apoderados asignados</p>
+                } @else {
+                <div class="detalle-apoderados__lista">
+                    @for (asignado of matriculaDetalle?.apoderados; track asignado.apoderado.id) {
+                    <div class="detalle-apoderado-item">
+                        <span class="detalle-apoderado-item__nombre">
+                            {{ asignado.apoderado.nombres }} {{ asignado.apoderado.apellidos }}
+                            @if (asignado.esPrincipal) {
+                            <span class="chip-principal">Principal</span>
+                            }
+                        </span>
+                        <span class="detalle-apoderado-item__detalle">{{ asignado.parentesco }} · {{
+                            asignado.apoderado.numeroDocumento }}</span>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar" (click)="modalDetalleAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (modalEditarAbierto()) {
+    <app-form-modal titulo="Editar matrícula" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardarEdicion($event)" (cancelar)="modalEditarAbierto.set(false)">
+    </app-form-modal>
+    }
+</div>

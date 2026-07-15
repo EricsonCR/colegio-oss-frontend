@@ -1,0 +1,47 @@
+<div class="modal-overlay" (click)="onCancelar()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="modal-titulo">{{ titulo }}</h3>
+
+        <div class="modal-campos">
+            @for (field of fields; track field.key) {
+            <label class="campo">
+                <span class="campo__label">
+                    {{ field.label }}
+                    @if (field.required) {
+                    <span class="campo__requerido">*</span>
+                    }
+                </span>
+
+                @switch (field.type) {
+                @case ('textarea') {
+                <textarea class="campo__input" [value]="valores()[field.key]"
+                    (input)="actualizarValor(field.key, $any($event.target).value)" [disabled]="field.disabled"
+                    [placeholder]="field.placeholder ?? ''" rows="3">
+    </textarea>
+                }
+                @case ('select') {
+                <select class="campo__input" [value]="valores()[field.key]"
+                    (change)="actualizarValor(field.key, $any($event.target).value)" [disabled]="field.disabled">
+                    @for (opt of field.options; track opt.value) {
+                    <option [value]="opt.value">{{ opt.label }}</option>
+                    }
+                </select>
+                }
+                @default {
+                <input class="campo__input" type="text" [value]="valores()[field.key]"
+                    (input)="actualizarValor(field.key, $any($event.target).value)" [disabled]="field.disabled"
+                    [placeholder]="field.placeholder ?? ''">
+                }
+                }
+            </label>
+            }
+        </div>
+
+        <div class="modal-acciones">
+            <button class="modal-btn modal-btn--cancelar" (click)="onCancelar()">Cancelar</button>
+            <button class="modal-btn modal-btn--confirmar" [disabled]="!formularioValido" (click)="onConfirmar()">
+                {{ textoConfirmar }}
+            </button>
+        </div>
+    </div>
+</div>

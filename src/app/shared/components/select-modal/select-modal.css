@@ -1,0 +1,106 @@
+:host {
+    --color-navy: #16233F;
+    --color-accent: #3D5A96;
+    --color-ink: #1C1C1C;
+    --color-muted: #8B8578;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(22, 35, 63, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    animation: fade-in 0.15s ease;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.modal-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18);
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.modal-titulo {
+    font-family: 'Source Serif 4', serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--color-ink);
+    margin: 0 0 6px;
+}
+
+.modal-mensaje {
+    font-size: 13px;
+    color: var(--color-muted);
+    margin: 0 0 16px;
+}
+
+.modal-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #D8D4C8;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    margin-bottom: 20px;
+    box-sizing: border-box;
+}
+
+.modal-select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+.modal-acciones {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.modal-btn {
+    padding: 9px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.modal-btn--cancelar {
+    background: #F0EEE6;
+    color: var(--color-ink);
+}
+
+.modal-btn--cancelar:hover {
+    background: #E5E1D5;
+}
+
+.modal-btn--confirmar {
+    background: var(--color-accent);
+    color: #fff;
+}
+
+.modal-btn--confirmar:hover:not(:disabled) {
+    filter: brightness(1.1);
+}
+
+.modal-btn--confirmar:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

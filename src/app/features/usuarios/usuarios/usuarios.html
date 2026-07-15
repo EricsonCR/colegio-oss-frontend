@@ -1,0 +1,33 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <h1>Usuarios</h1>
+        <p>Gestiona las cuentas, roles y estados de los usuarios del sistema</p>
+    </div>
+
+    <div class="filtros">
+        <label class="filtro">
+            <span>Estado</span>
+            <select [(ngModel)]="filtroEstado" (change)="onFiltroChange()">
+                <option value="">Todos</option>
+                <option value="ACTIVO">Activo</option>
+                <option value="PENDIENTE">Pendiente</option>
+                <option value="INACTIVO">Inactivo</option>
+                <option value="BLOQUEADO">Bloqueado</option>
+            </select>
+        </label>
+    </div>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="usuarios()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay usuarios que coincidan con el filtro" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-select-modal [titulo]="modalTitulo" [mensaje]="modalTexto" [options]="opcionesRoles" textoConfirmar="Confirmar"
+        (confirmar)="onConfirmarModal($event)" (cancelar)="modalAbierto.set(false)">
+    </app-select-modal>
+    }
+</div>

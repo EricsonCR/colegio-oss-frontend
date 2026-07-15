@@ -1,0 +1,102 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Roles</h1>
+            <p>Gestiona los roles del sistema y sus permisos asignados</p>
+        </div>
+        <button class="btn-nuevo" (click)="abrirModalCrear()">+ Nuevo rol</button>
+    </div>
+
+    <nav class="sub-nav">
+        <span class="sub-nav__item sub-nav__item--activo">Roles</span>
+        <a routerLink="/permisos" class="sub-nav__item">Permisos</a>
+    </nav>
+
+    <label class="filtro-check">
+        <input type="checkbox" [(ngModel)]="incluirInactivos" (change)="onToggleInactivos()">
+        <span>Incluir inactivos</span>
+    </label>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="roles()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay roles registrados" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-form-modal [titulo]="modalTitulo" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardar($event)" (cancelar)="modalAbierto.set(false)">
+    </app-form-modal>
+    }
+
+    @if (modalPermisosAbierto()) {
+    <div class="modal-overlay" (click)="modalPermisosAbierto.set(false)">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">Permisos de "{{ rolAsignando?.nombre }}"</h3>
+            <p class="modal-subtitulo">Selecciona los permisos que tendrá este rol</p>
+
+            <div class="buscador-permisos">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="M21 21l-4.35-4.35" />
+                </svg>
+                <input type="text" placeholder="Buscar permiso..." [(ngModel)]="busquedaPermisos"
+                    name="busquedaPermisos">
+            </div>
+
+            <div class="lista-permisos">
+                @if (permisosFiltrados().length === 0) {
+                <p class="lista-permisos__vacio">No se encontraron permisos</p>
+                } @else {
+                @for (permiso of permisosFiltrados(); track permiso.id) {
+                <label class="permiso-item">
+                    <input type="checkbox" [checked]="permisosSeleccionados().has(permiso.id)"
+                        (change)="togglePermiso(permiso.id)">
+                    <div>
+                        <span class="permiso-item__codigo">{{ permiso.codigo }}</span>
+                        <span class="permiso-item__desc">{{ permiso.descripcion }}</span>
+                    </div>
+                </label>
+                }
+                }
+            </div>
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar"
+                    (click)="modalPermisosAbierto.set(false)">Cancelar</button>
+                <button class="modal-btn modal-btn--confirmar" (click)="onGuardarPermisos()">Guardar permisos</button>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (modalVerPermisosAbierto()) {
+    <div class="modal-overlay" (click)="modalVerPermisosAbierto.set(false)">
+        <div class="modal-card modal-card--ver" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">Permisos de "{{ rolViendo?.nombre }}"</h3>
+            <p class="modal-subtitulo">
+                @if ((rolViendo?.permisos ?? []).length === 0) {
+                Este rol no tiene permisos asignados
+                } @else {
+                {{ (rolViendo?.permisos ?? []).length }} permiso(s) asignado(s)
+                }
+            </p>
+
+            @if ((rolViendo?.permisos ?? []).length > 0) {
+            <div class="chips-contenedor">
+                @for (permiso of rolViendo?.permisos; track permiso.id) {
+                <span class="chip" [title]="permiso.descripcion">{{ permiso.codigo }}</span>
+                }
+            </div>
+            }
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar"
+                    (click)="modalVerPermisosAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>
