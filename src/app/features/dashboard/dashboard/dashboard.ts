@@ -24,10 +24,11 @@ export class Dashboard {
     { label: 'Inicio', icon: 'home', roles: ['ADMIN', 'DOCENTE', 'ESTUDIANTE', 'APODERADO', 'ADMINISTRATIVO'], ruta: '/dashboard' },
     { label: 'Usuarios', icon: 'users', roles: ['ADMIN'], ruta: '/usuarios' },
     { label: 'Roles y permisos', icon: 'shield', roles: ['ADMIN'], ruta: '/roles' },
-    { label: 'Estudiantes', icon: 'users', roles: ['ADMIN', 'ADMINISTRATIVO', 'DOCENTE'], ruta: '/estudiantes' },
-    { label: 'Notas', icon: 'clipboard', roles: ['DOCENTE', 'ESTUDIANTE', 'APODERADO'] },
-    { label: 'Asistencia', icon: 'calendar', roles: ['DOCENTE', 'ESTUDIANTE', 'APODERADO'] },
+    { label: 'Estudiantes', icon: 'users', roles: ['ADMIN', 'ADMINISTRATIVO'], ruta: '/estudiantes' },
     { label: 'Matrícula', icon: 'book', roles: ['ADMIN', 'ADMINISTRATIVO'], ruta: '/matriculas' },
+    { label: 'Notas', icon: 'clipboard', roles: ['DOCENTE', 'ESTUDIANTE', 'APODERADO'], ruta: '/notas' },
+    { label: 'Asistencia', icon: 'calendar', roles: ['DOCENTE', 'ESTUDIANTE', 'APODERADO'] },
+    { label: 'Académico', icon: 'book', roles: ['ADMIN'], ruta: '/academico/cursos' },
   ];
 
   constructor(private authService: AuthService, private router: Router) { }

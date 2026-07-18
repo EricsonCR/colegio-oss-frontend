@@ -1,0 +1,27 @@
+<div class="pagina">
+  <div class="pagina__header">
+    <h1>Mis cursos</h1>
+    <p>Selecciona un curso para gestionar sus notas</p>
+  </div>
+
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="info">Cargando...</p>
+  } @else if (cursos().length === 0) {
+    <p class="info">No tienes cursos asignados todavía.</p>
+  } @else {
+    <div class="tarjetas">
+      @for (dc of cursos(); track dc.id) {
+        <button class="tarjeta-curso" (click)="irAComponentes(dc)">
+          <span class="tarjeta-curso__nombre">{{ dc.aulaCurso.curso.nombre }}</span>
+          <span class="tarjeta-curso__aula">
+            {{ dc.aulaCurso.aula.nivel }} {{ dc.aulaCurso.aula.grado }}{{ dc.aulaCurso.aula.seccion }} — {{ dc.aulaCurso.aula.periodo }}
+          </span>
+        </button>
+      }
+    </div>
+  }
+</div>

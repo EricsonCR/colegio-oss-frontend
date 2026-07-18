@@ -13,6 +13,11 @@ import { Apoderados } from './features/estudiantes-apoderados/apoderados/apodera
 import { Estudiantes } from './features/estudiantes-apoderados/estudiantes/estudiantes';
 import { Matricular } from './features/matricula/matricular/matricular';
 import { Matriculas } from './features/matricula/matriculas/matriculas';
+import { MisCursos } from './features/notas/mis-cursos/mis-cursos';
+import { ComponentesEvaluacion } from './features/notas/componentes-evaluacion/componentes-evaluacion';
+import { ConsolidadoNotas } from './features/notas/consolidado-notas/consolidado-notas';
+import { Cursos } from './features/academico/cursos/cursos';
+import { Aulas } from './features/academico/aulas/aulas';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/login', pathMatch: 'full' },
@@ -33,6 +38,11 @@ export const routes: Routes = [
             { path: 'estudiantes', component: Estudiantes },
             { path: 'matriculas', component: Matriculas },
             { path: 'matricular', component: Matricular },
+            { path: 'notas', component: MisCursos },
+            { path: 'notas/componentes/:aulaCursoId', component: ComponentesEvaluacion },
+            { path: 'notas/consolidado/:cursoEvaluacionId', component: ConsolidadoNotas },
+            { path: 'academico/cursos', component: Cursos },
+            { path: 'academico/aulas', component: Aulas },
         ]
     },
     { path: '**', redirectTo: '/login' }

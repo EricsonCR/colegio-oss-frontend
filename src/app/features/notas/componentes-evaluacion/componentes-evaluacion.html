@@ -1,0 +1,31 @@
+<div class="pagina">
+    <button class="btn-volver" (click)="volver()">← Mis cursos</button>
+
+    <div class="pagina__header">
+        <h1>Componentes de evaluación</h1>
+        <p>Selecciona un componente para ver o registrar notas</p>
+    </div>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    @if (cargando()) {
+    <p class="info">Cargando...</p>
+    } @else if (componentes().length === 0) {
+    <p class="info">Este curso todavía no tiene componentes de evaluación definidos.</p>
+    } @else {
+    <div class="lista-componentes">
+        @for (comp of componentes(); track comp.id) {
+        <button class="tarjeta-componente" (click)="irAConsolidado(comp)">
+            <div>
+                <span class="tarjeta-componente__nombre">{{ comp.nombre || comp.evaluacion.nombre }}</span>
+                <span class="tarjeta-componente__detalle">Bimestre {{ comp.bimestre }} · {{ comp.evaluacion.nombre
+                    }}</span>
+            </div>
+            <span class="tarjeta-componente__porcentaje">{{ comp.porcentaje }}%</span>
+        </button>
+        }
+    </div>
+    }
+</div>

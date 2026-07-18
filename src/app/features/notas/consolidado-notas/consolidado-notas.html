@@ -1,0 +1,46 @@
+<div class="pagina">
+  <button class="btn-volver" (click)="volver()">← Volver</button>
+
+  @if (error()) {
+    <p class="alert">{{ error() }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="info">Cargando...</p>
+  } @else if (consolidado()) {
+    <div class="pagina__header">
+      <h1>{{ consolidado()!.componenteNombre }}</h1>
+      <p>{{ consolidado()!.cursoNombre }} · {{ consolidado()!.aulaDescripcion }} · Bimestre {{ consolidado()!.bimestre }} · Vale {{ consolidado()!.porcentaje }}%</p>
+    </div>
+
+    <div class="tabla-notas">
+      <div class="tabla-notas__header">
+        <span>Estudiante</span>
+        <span>Documento</span>
+        <span>Nota</span>
+        <span></span>
+      </div>
+
+      @for (item of consolidado()!.estudiantes; track item.matriculaId) {
+        <div class="tabla-notas__fila" [class.tabla-notas__fila--pendiente]="!item.tieneNota">
+          <span class="fila__nombre">{{ item.estudianteNombre }}</span>
+          <span class="fila__documento">{{ item.estudianteDocumento }}</span>
+          <input
+            type="number"
+            class="fila__input"
+            min="0"
+            max="20"
+            step="0.5"
+            [(ngModel)]="valoresEditables[item.matriculaId]"
+            placeholder="—">
+          <button
+            class="fila__btn"
+            [disabled]="guardandoId() === item.matriculaId"
+            (click)="guardarNota(item)">
+            {{ guardandoId() === item.matriculaId ? 'Guardando...' : (item.tieneNota ? 'Actualizar' : 'Guardar') }}
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -26,3 +26,13 @@ export interface RolRequest {
 export interface AsignarPermisosRequest {
     permisoIds: number[];
 }
+
+export interface CursoEvaluacionRequest {
+  aulaCursoId: number;
+  bimestre: number;
+  evaluacionId: number;
+  nombre?: string;
+  porcentaje: number;
+  fechaInicio?: string;
+  fechaFin?: string;
+}

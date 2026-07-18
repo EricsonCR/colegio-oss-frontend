@@ -1,0 +1,223 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Aulas</h1>
+            <p>Gestiona las aulas por periodo, nivel, grado y sección</p>
+        </div>
+        <button class="btn-nuevo" (click)="abrirModalCrear()">+ Nueva aula</button>
+    </div>
+
+    <nav class="sub-nav">
+        <a routerLink="/academico/cursos" class="sub-nav__item">Cursos</a>
+        <span class="sub-nav__item sub-nav__item--activo">Aulas</span>
+    </nav>
+
+    <label class="filtro-check">
+        <input type="checkbox" [(ngModel)]="incluirInactivos" (change)="onToggleInactivos()">
+        <span>Incluir inactivos</span>
+    </label>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="aulas()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay aulas registradas" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-form-modal [titulo]="modalTitulo" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardar($event)" (cancelar)="modalAbierto.set(false)">
+    </app-form-modal>
+    }
+
+    @if (modalCursosAbierto()) {
+    <div class="modal-overlay" (click)="modalCursosAbierto.set(false)">
+        <div class="modal-card" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">
+                Cursos de {{ aulaViendo?.nivel }} {{ aulaViendo?.grado }}{{ aulaViendo?.seccion }} — {{
+                aulaViendo?.periodo }}
+            </h3>
+
+            @if (cargandoCursos()) {
+            <p class="modal-info">Cargando...</p>
+            } @else if (cursosAsignados().length === 0) {
+            <p class="modal-info">Esta aula no tiene cursos asignados todavía</p>
+            } @else {
+            <div class="lista-cursos">
+                @for (ac of cursosAsignados(); track ac.id) {
+                <div class="curso-item">
+                    <div>
+                        <span class="curso-item__nombre">{{ ac.curso.nombre }}</span>
+                        <span class="curso-item__detalle">{{ ac.curso.codigo }} · {{ ac.horasSemana ?? '—' }}
+                            hrs/semana</span>
+                    </div>
+                    <button class="btn-configurar" (click)="abrirModalConfigurar(ac)">Configurar</button>
+                </div>
+                }
+            </div>
+            }
+
+            @if (!mostrarAgregarCurso()) {
+            <button class="btn-agregar" (click)="mostrarAgregarCurso.set(true)">+ Agregar curso</button>
+            } @else {
+            <div class="form-agregar">
+                <label class="campo-mini">
+                    <span>Curso</span>
+                    <select [(ngModel)]="cursoSeleccionadoId" name="cursoSeleccionadoId">
+                        <option [ngValue]="null" disabled>Selecciona un curso</option>
+                        @for (curso of cursosDisponibles(); track curso.id) {
+                        <option [ngValue]="curso.id">{{ curso.nombre }} ({{ curso.codigo }})</option>
+                        }
+                    </select>
+                </label>
+
+                <label class="campo-mini">
+                    <span>Horas semanales</span>
+                    <input type="number" [(ngModel)]="horasNuevo" name="horasNuevo" min="1">
+                </label>
+
+                @if (errorAgregarCurso()) {
+                <p class="alert alert--mini">{{ errorAgregarCurso() }}</p>
+                }
+
+                <div class="acciones-mini">
+                    <button class="btn-cancelar-mini" (click)="mostrarAgregarCurso.set(false)">Cancelar</button>
+                    <button class="btn-confirmar-mini" (click)="confirmarAgregarCurso()">Confirmar</button>
+                </div>
+            </div>
+            }
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar" (click)="modalCursosAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+
+    @if (modalConfigurarAbierto()) {
+    <div class="modal-overlay" (click)="modalConfigurarAbierto.set(false)">
+        <div class="modal-card modal-card--configurar" (click)="$event.stopPropagation()">
+            <h3 class="modal-titulo">Configurar {{ aulaCursoConfigurando?.curso?.nombre }}</h3>
+
+            <div class="seccion">
+                <h4 class="seccion__titulo">Docente asignado</h4>
+
+                @if (cargandoDocente()) {
+                <p class="modal-info">Cargando...</p>
+                } @else if (docenteAsignado() && !mostrarAsignarDocente()) {
+                <div class="item-simple">
+                    <span>{{ docenteAsignado()!.docenteNombre }}</span>
+                </div>
+                } @else if (!mostrarAsignarDocente()) {
+                <p class="modal-info">Sin docente asignado</p>
+                <button class="btn-agregar" (click)="abrirAsignarDocente()">+ Asignar docente</button>
+                }
+
+                @if (mostrarAsignarDocente()) {
+                <div class="form-agregar">
+                    <label class="campo-mini">
+                        <span>Docente</span>
+                        <select [(ngModel)]="docenteSeleccionadoId" name="docenteSeleccionadoId">
+                            <option [ngValue]="null" disabled>Selecciona un docente</option>
+                            @for (docente of docentesDisponibles(); track docente.id) {
+                            <option [ngValue]="docente.id">{{ docente.nombreCompleto }}</option>
+                            }
+                        </select>
+                    </label>
+
+                    @if (errorDocente()) {
+                    <p class="alert alert--mini">{{ errorDocente() }}</p>
+                    }
+
+                    <div class="acciones-mini">
+                        <button class="btn-cancelar-mini" (click)="mostrarAsignarDocente.set(false)">Cancelar</button>
+                        <button class="btn-confirmar-mini" (click)="confirmarAsignarDocente()">Confirmar</button>
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="seccion">
+                <h4 class="seccion__titulo">Componentes de evaluación</h4>
+
+                @if (cargandoEvaluaciones()) {
+                <p class="modal-info">Cargando...</p>
+                } @else if (evaluacionesDelCurso().length === 0) {
+                <p class="modal-info">Sin componentes de evaluación todavía</p>
+                } @else {
+                <div class="lista-evaluaciones">
+                    @for (ce of evaluacionesDelCurso(); track ce.id) {
+                    <div class="evaluacion-item" (click)="abrirEditarEvaluacion(ce)">
+                        <div>
+                            <span class="evaluacion-item__nombre">{{ ce.nombre || ce.evaluacion.nombre }}</span>
+                            <span class="evaluacion-item__detalle">Bimestre {{ ce.bimestre }} · {{ ce.evaluacion.nombre
+                                }}</span>
+                        </div>
+                        <span class="evaluacion-item__porcentaje">{{ ce.porcentaje }}%</span>
+                    </div>
+                    }
+                </div>
+                }
+
+                @if (!mostrarAgregarEvaluacion()) {
+                <button class="btn-agregar" (click)="abrirAgregarEvaluacion()">+ Agregar componente</button>
+                } @else {
+                <div class="form-agregar">
+                    <h5 class="form-agregar__titulo">{{ evaluacionEditando ? 'Editar' : 'Nuevo' }} componente</h5>
+
+                    <div class="fila-doble">
+                        <label class="campo-mini">
+                            <span>Bimestre</span>
+                            <select [(ngModel)]="formEvaluacion.bimestre" name="bimestre">
+                                <option [ngValue]="1">1</option>
+                                <option [ngValue]="2">2</option>
+                                <option [ngValue]="3">3</option>
+                                <option [ngValue]="4">4</option>
+                            </select>
+                        </label>
+
+                        <label class="campo-mini">
+                            <span>Porcentaje</span>
+                            <input type="number" [(ngModel)]="formEvaluacion.porcentaje" name="porcentaje" min="1"
+                                max="100">
+                        </label>
+                    </div>
+
+                    <label class="campo-mini">
+                        <span>Tipo de evaluación</span>
+                        <select [(ngModel)]="formEvaluacion.evaluacionId" name="evaluacionId">
+                            <option [ngValue]="null" disabled>Selecciona un tipo</option>
+                            @for (ev of catalogoEvaluaciones(); track ev.id) {
+                            <option [ngValue]="ev.id">{{ ev.nombre }}</option>
+                            }
+                        </select>
+                    </label>
+
+                    <label class="campo-mini">
+                        <span>Nombre (opcional)</span>
+                        <input type="text" [(ngModel)]="formEvaluacion.nombre" name="nombreEvaluacion"
+                            placeholder="Ej. Práctica Calificada 01">
+                    </label>
+
+                    @if (errorEvaluacion()) {
+                    <p class="alert alert--mini">{{ errorEvaluacion() }}</p>
+                    }
+
+                    <div class="acciones-mini">
+                        <button class="btn-cancelar-mini"
+                            (click)="mostrarAgregarEvaluacion.set(false)">Cancelar</button>
+                        <button class="btn-confirmar-mini" (click)="confirmarEvaluacion()">Guardar</button>
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="modal-acciones">
+                <button class="modal-btn modal-btn--cancelar"
+                    (click)="modalConfigurarAbierto.set(false)">Cerrar</button>
+            </div>
+        </div>
+    </div>
+    }
+</div>

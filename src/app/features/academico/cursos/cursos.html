@@ -1,0 +1,33 @@
+<div class="pagina">
+    <div class="pagina__header">
+        <div>
+            <h1>Cursos</h1>
+            <p>Catálogo de materias del colegio</p>
+        </div>
+        <button class="btn-nuevo" (click)="abrirModalCrear()">+ Nuevo curso</button>
+    </div>
+
+    <nav class="sub-nav">
+        <span class="sub-nav__item sub-nav__item--activo">Cursos</span>
+        <a routerLink="/academico/aulas" class="sub-nav__item">Aulas</a>
+    </nav>
+
+    <label class="filtro-check">
+        <input type="checkbox" [(ngModel)]="incluirInactivos" (change)="onToggleInactivos()">
+        <span>Incluir inactivos</span>
+    </label>
+
+    @if (error()) {
+    <p class="alert">{{ error() }}</p>
+    }
+
+    <app-data-table [columns]="columnas" [data]="cursos()" [actions]="acciones" [loading]="cargando()"
+        emptyMessage="No hay cursos registrados" (action)="onAccion($event)">
+    </app-data-table>
+
+    @if (modalAbierto()) {
+    <app-form-modal [titulo]="modalTitulo" [fields]="campos" [valoresIniciales]="valoresIniciales"
+        textoConfirmar="Guardar" (confirmar)="onGuardar($event)" (cancelar)="modalAbierto.set(false)">
+    </app-form-modal>
+    }
+</div>
