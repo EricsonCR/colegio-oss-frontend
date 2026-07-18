@@ -1,19 +1,12 @@
 # Colegio OSS - Frontend
 
-Frontend en Angular para el sistema de gestión del colegio. Cubre completamente las Historias de Usuario HU-01 a HU-06 (Autenticación, Roles y Permisos, y Matrícula), consumiendo la API del [backend](../ColegioOSSBackend01).
+Frontend en Angular para el sistema de gestión del colegio. Cubre HU-01 a HU-07 completas, más el módulo de administración académica que da soporte a Notas y Asistencia.
 
 ## Stack tecnológico
 
-- **Angular 21** (standalone components, sin NgModules)
-- **Signals** (`signal`, `computed`) para manejo de estado reactivo
-- **CSS puro** (sin frameworks de estilos)
-- Fuentes: `Source Serif 4` (títulos) + `Inter` (interfaz), vía Google Fonts
-
-## Requisitos previos
-
-- **Node.js** (versión compatible con Angular 21)
-- **Angular CLI 21**: `npm install -g @angular/cli@21`
-- El [backend](../ColegioOSSBackend01) corriendo en `http://localhost:8080` (o ajustar `environment.ts`)
+- **Angular 21** (standalone components)
+- **Signals** (`signal`, `computed`)
+- **CSS puro**, tipografía `Source Serif 4` + `Inter`
 
 ## Cómo levantar el proyecto
 
@@ -22,107 +15,156 @@ npm install
 ng serve -o
 ```
 
-Se abre automáticamente en `http://localhost:4200`.
+## Arquitectura de software
 
-## Configuración del entorno
+Este frontend es una **Single Page Application (SPA)** que consume la API REST del [backend](../ColegioOSSBackend01) por HTTP/JSON — no comparte código ni base de datos con él, están completamente desacoplados.
 
-Archivos en `src/environments/`:
+**Componentes standalone**: sin `NgModules`, cada componente declara directamente qué necesita (`imports: [...]`), lo que hace más simple entender las dependencias de cada pantalla con solo abrir su archivo.
 
-- `environment.development.ts` — usado en desarrollo (`ng serve`)
-- `environment.ts` — usado en producción (`ng build`)
+**Estado con Signals**: en vez del enfoque tradicional con `Observable`/`BehaviorSubject` para estado local, se usa `signal()` y `computed()` — más simple de leer, sin necesitar gestionar manualmente suscripciones para evitar memory leaks.
 
-Ambos contienen:
-```typescript
-export const environment = {
-  apiUrl: 'http://localhost:8080/api'
-};
-```
+**Autenticación**: un interceptor HTTP (`authInterceptor`) agrega el JWT a cada petición saliente automáticamente; un guard (`authGuard`) protege las rutas privadas antes de que Angular llegue a renderizar cualquier componente. El rol de la persona (que llega en la respuesta del login) determina qué ve en el sidebar — no hay lógica de permisos duplicada en el frontend más allá de mostrar/ocultar opciones de menú, la autorización real siempre la valida el backend.
 
-Al desplegar a producción, cambia `apiUrl` en `environment.ts` por la URL real del backend (ej. Railway).
+**Rutas anidadas como layout**: `Dashboard` es el contenedor fijo (sidebar + topbar) con un `<router-outlet>` interno; todas las pantallas privadas son rutas hijas que se renderizan ahí dentro, sin recargar el layout en cada navegación.
+
+**Componentización por reutilización real**: en vez de una tabla/modal por pantalla, existen 3 componentes genéricos (`data-table`, `form-modal`, `select-modal`) configurados por `@Input()`, usados en más de 10 pantallas distintas sin duplicar lógica de búsqueda, paginación u orden.
+
+## Todas las Historias de Usuario del proyecto
+
+Aunque este frontend solo implementa hasta ahora HU-01 a HU-07 (más soporte académico), aquí el panorama completo de las 12 HU para dar contexto:
+
+### Módulo: Autenticación y accesos
+| HU | Descripción | Estado en este frontend |
+|---|---|---|
+| HU-01 | Iniciar sesión con usuario y contraseña | ✅ Completa |
+| HU-02 | Recuperar contraseña en caso de olvido | ✅ Completa |
+| HU-03 | Gestionar roles y permisos de los usuarios | ✅ Completa |
+
+### Módulo: Matrícula
+| HU | Descripción | Estado en este frontend |
+|---|---|---|
+| HU-04 | Registrar la matrícula de un nuevo estudiante | ✅ Completa |
+| HU-05 | Registrar los datos del apoderado del estudiante | ✅ Completa |
+| HU-06 | Consultar y editar la información de matrícula | ✅ Completa |
+
+### Módulo: Notas
+| HU | Descripción | Estado en este frontend |
+|---|---|---|
+| HU-07 | Registrar notas de estudiantes por curso y periodo | ✅ Completa |
+| HU-08 | Calcular automáticamente el promedio del estudiante | ⏳ Pendiente |
+| HU-09 | Consultar notas como padre de familia | ⏳ Pendiente |
+
+### Módulo: Asistencia
+| HU | Descripción | Estado en este frontend |
+|---|---|---|
+| HU-10 | Registrar asistencia diaria de los estudiantes | 🔶 En construcción |
+| HU-11 | Generar reportes de inasistencias | ⏳ Pendiente |
+| HU-12 | Consultar asistencia como padre de familia | ⏳ Pendiente |
+
+## Rutas de la aplicación
+
+### Públicas (sin sesión)
+| Ruta | Componente | Qué es |
+|---|---|---|
+| `/login` | `LoginComponent` | Inicio de sesión (único, sin selector de rol) |
+| `/registro` | `RegistroComponent` | Registro (ESTUDIANTE, DOCENTE o APODERADO) |
+| `/olvide-password` | `OlvidePasswordComponent` | Solicitar recuperación de contraseña |
+| `/restablecer-password` | `RestablecerPasswordComponent` | Restablecer con el token recibido por correo |
+
+### Privadas (requieren sesión — hijas de `Dashboard`, ver más abajo)
+| Ruta | Componente | Módulo |
+|---|---|---|
+| `/dashboard` | `InicioComponent` | Pantalla de bienvenida |
+| `/usuarios` | `UsuariosComponent` | Gestión de usuarios (HU-03) |
+| `/roles` | `RolesComponent` | Roles, con sub-navegación a Permisos |
+| `/permisos` | `PermisosComponent` | Permisos, con sub-navegación a Roles |
+| `/estudiantes` | `EstudiantesComponent` | Estudiantes, con sub-navegación a Apoderados |
+| `/apoderados` | `ApoderadosComponent` | Apoderados, con sub-navegación a Estudiantes |
+| `/matriculas` | `MatriculasComponent` | Consultar/editar matrículas (HU-06) |
+| `/matricular` | `MatricularComponent` | Flujo guiado de matrícula (HU-04) |
+| `/academico/cursos` | `CursosComponent` | Catálogo de cursos, con sub-navegación a Aulas |
+| `/academico/aulas` | `AulasComponent` | Aulas, con gestión de cursos/docente/evaluaciones integrada |
+| `/notas` | `MisCursosComponent` | Cursos asignados al docente logueado |
+| `/notas/componentes/:aulaCursoId` | `ComponentesEvaluacionComponent` | Componentes de evaluación de un curso |
+| `/notas/consolidado/:cursoEvaluacionId` | `ConsolidadoNotasComponent` | Ver/registrar notas de todos los matriculados |
+
+Todas las rutas privadas están protegidas por `authGuard` a nivel del padre (`Dashboard`) — ninguna ruta hija necesita declarar el guard por separado.
+
+## La idea del Dashboard (layout, no una pantalla más)
+
+`DashboardComponent` **no es** "la pantalla de inicio" — es el **contenedor fijo** de toda la experiencia autenticada: el sidebar (con el menú filtrado según el rol de quien inició sesión) y la topbar (nombre + rol del usuario) viven ahí, permanentes, mientras que el contenido central cambia según la ruta activa a través de un `<router-outlet>` interno.
+
+Esto se logra con **rutas anidadas**: en `app.routes.ts`, `DashboardComponent` es el componente de una ruta padre vacía (`path: ''`) que agrupa todas las pantallas privadas como `children`. Angular mantiene el layout montado una sola vez y solo reemplaza lo que hay dentro del `<router-outlet>` al navegar — así el sidebar nunca "parpadea" ni se vuelve a renderizar entre pantalla y pantalla.
+
+El propio "Inicio" (`/dashboard`, con `InicioComponent`) es, en realidad, solo otra ruta hija más — un placeholder de bienvenida, sin lógica propia, que ocupa ese espacio central cuando no hay nada más específico que mostrar.
 
 ## Estructura del proyecto
 
 ```
 src/app/
 ├── core/
-│   ├── guards/          → auth.guard.ts (protege rutas privadas)
-│   ├── interceptors/    → auth.interceptor.ts (agrega el JWT a cada request)
-│   ├── interfaces/      → tipos TypeScript (auth, usuario, rol, estudiante, matricula)
-│   └── services/        → un service por dominio (Auth, Usuario, Rol, Permiso,
-│                           Estudiante, Apoderado, Matricular, Matricula)
+│   ├── guards/, interceptors/
+│   ├── interfaces/       → auth, usuario, rol, estudiante, matricula, notas, academico
+│   └── services/         → un service por dominio (13+): Auth, Usuario, Rol, Permiso,
+│                            Estudiante, Apoderado, Matricular, Matricula, Curso, Aula,
+│                            AulaCurso, DocenteCurso, CursoEvaluacion, Evaluacion, Nota
 ├── features/
-│   ├── auth/             → login, registro, olvide-password, restablecer-password
-│   ├── dashboard/        → dashboard (layout con sidebar) + inicio (bienvenida)
-│   ├── usuarios/         → gestión de usuarios (HU-03)
-│   ├── roles-permisos/   → roles, permisos (HU-03)
-│   ├── estudiantes-apoderados/ → estudiantes, apoderados (HU-04, HU-05)
-│   └── matricula/        → matricular (HU-04), matriculas (HU-06)
+│   ├── auth/, dashboard/, usuarios/, roles-permisos/, estudiantes-apoderados/, matricula/
+│   ├── academico/        → cursos, aulas (con gestión de asignación de cursos, docentes
+│   │                        y componentes de evaluación, todo integrado en Aulas)
+│   └── notas/            → mis-cursos, componentes-evaluacion, consolidado-notas
 └── shared/
-    ├── components/       → data-table, form-modal, select-modal (reutilizables)
-    └── interfaces/       → tipos de los componentes compartidos
+    ├── components/       → data-table, form-modal, select-modal
+    └── interfaces/
 ```
-
-## Roles y accesos
-
-El login es único (sin selector de tipo de usuario) — el backend determina el rol real de la cuenta. El sidebar muestra solo las opciones de menú permitidas según el rol devuelto:
-
-| Rol | Accesos |
-|---|---|
-| `ADMIN` | Todo: Usuarios, Roles y Permisos, Matrícula, Estudiantes |
-| `ADMINISTRATIVO` | Matrícula, Estudiantes |
-| `DOCENTE` | Estudiantes (Notas y Asistencia, cuando existan) |
-| `ESTUDIANTE` / `APODERADO` | Notas y Asistencia (cuando existan) |
 
 ## Funcionalidades por etapa
 
 | Etapa | HU | Contenido | Estado |
 |---|---|---|---|
-| 1 | — | Base técnica: routing, interceptor JWT, guard, dashboard con sidebar colapsable y responsive | ✅ |
-| 2 | HU-01, HU-02 | Login, registro (con selector de rol y documento), recuperar/restablecer contraseña | ✅ |
-| — | — | Componente de tabla reutilizable: búsqueda, orden, paginación, badges de estado, menú de acciones, columnas responsive por prioridad | ✅ |
-| 3 | HU-03 | Gestión de usuarios: listar con filtros, aprobar pendientes, cambiar rol, activar/desactivar/bloquear | ✅ |
-| 4 | HU-03 | CRUD de Roles y Permisos, asignación de permisos a roles (con buscador y grid) | ✅ |
-| 5 | HU-04, HU-05 | CRUD de Estudiantes y Apoderados, gestión de la relación entre ambos (agregar/quitar, marcar principal) | ✅ |
-| 6 | HU-04 | Matricular: flujo guiado de 3 pasos (estudiante, apoderado, datos académicos) con búsqueda/creación en línea | ✅ |
-| 7 | HU-06 | Consultar y editar matrículas: filtros, ver detalle, editar, retirar, trasladar | ✅ |
+| 1-7 | HU-01 a HU-06 | Base técnica, Auth, Usuarios, Roles/Permisos, Estudiantes/Apoderados, Matrícula | ✅ |
+| 8 | Soporte para HU-07 | Módulo académico: Cursos, Aulas, asignación de cursos a aula, asignación de docente, componentes de evaluación (con edición de porcentaje) | ✅ |
+| 9 | HU-07 | Notas: Mis cursos → Componentes de evaluación → Consolidado (ver y registrar/corregir notas de todos los matriculados) | ✅ |
+| 10 | HU-10 | Asistencia: registro diario | 🔶 En construcción |
+
+## El módulo académico — cómo se usa (flujo del admin)
+
+Todo vive integrado dentro de la pantalla **Aulas** (`/academico/aulas`), con sub-navegación hacia **Cursos** (`/academico/cursos`):
+
+1. Crear un `Curso` en el catálogo (ej. "Matemática")
+2. Crear un `Aula` (ej. "Primaria, 1er grado, sección A, 2026")
+3. Desde la tabla de Aulas → acción **"Gestionar cursos"** → asignar el curso a esa aula (con horas semanales)
+4. Desde ese mismo modal → acción **"Configurar"** sobre el curso asignado → se abre un segundo modal con 2 secciones:
+   - **Docente asignado**: seleccionar de la lista de usuarios con rol `DOCENTE`
+   - **Componentes de evaluación**: crear/editar (bimestre, tipo, nombre, porcentaje) — valida en el backend que la suma no supere 100%
+
+## El flujo del docente (HU-07 — Notas)
+
+1. Login → sidebar → **"Notas"**
+2. **Mis cursos**: tarjetas con los cursos-aula donde está asignado (usa el usuario autenticado, sin pasar IDs manualmente)
+3. Entra a un curso → **Componentes de evaluación**: lista de PC01, Examen, etc. con su porcentaje visible
+4. Entra a un componente → **Consolidado de notas**: tabla con TODOS los estudiantes matriculados en esa aula, cada uno con su nota actual (o campo vacío si aún no la tiene) — resaltados visualmente los pendientes
+5. Escribe/corrige la nota, clic en Guardar/Actualizar → se guarda sin duplicar
 
 ## Componentes reutilizables
 
-### `app-data-table`
-Tabla genérica usada en todas las pantallas de listado (Usuarios, Roles, Permisos, Estudiantes, Apoderados, Matrículas). Recibe columnas, datos y acciones configurables por `@Input()` signal (`input()`), y emite un evento único `(action)` con el id de la acción y la fila.
+Mismos 3 de siempre — `app-data-table`, `app-form-modal`, `app-select-modal` — reutilizados en todas las pantallas nuevas del módulo académico y de notas, sin necesitar ampliarlos.
 
-```html
-<app-data-table
-  [columns]="columnas"
-  [data]="items()"
-  [actions]="acciones"
-  [loading]="cargando()"
-  (action)="onAccion($event)">
-</app-data-table>
-```
+## Decisiones de diseño relevantes (acumulado)
 
-Soporta columnas tipo `text`, `badge` (con colores configurables por valor) y `date`. Las acciones se muestran en un modal centrado (no un dropdown flotante, por temas de scroll dentro de la tabla). Columnas con `prioridad: 2 | 3` se ocultan progresivamente en pantallas chicas.
-
-### `app-form-modal`
-Modal de formulario genérico para crear/editar registros simples (Permiso, Rol, Estudiante, Apoderado). Los campos se configuran por `@Input()`, soporta `text`, `textarea` y `select`.
-
-### `app-select-modal`
-Modal simple de selección única (usado para aprobar usuarios / cambiar rol).
-
-## Decisiones de diseño relevantes
-
-- **Matricular pide un solo apoderado** (el que acompaña el trámite), no una lista — si el estudiante necesita más apoderados, se gestionan después desde la pantalla de Estudiantes. Simplifica el flujo sin perder funcionalidad, ya que el backend igual acepta un array de un solo elemento.
-- **Roles y Permisos, Estudiantes y Apoderados** comparten pantalla con sub-navegación (pestañas), no rutas totalmente independientes sin relación visual — mismo patrón en ambos pares.
-- **El campo de parentesco se autocompleta y bloquea** si el apoderado ya tenía una relación previa con el estudiante que se está matriculando (evita pisar un dato ya definido).
-- **`localStorage`** se usa para guardar el token, refresh token, rol y nombre del usuario — no hay problema de uso aquí porque este es un proyecto real (a diferencia de artifacts de chat, donde `localStorage` está prohibido).
+- Matricular pide un solo apoderado (el que acompaña el trámite), no una lista.
+- Roles/Permisos, Estudiantes/Apoderados, Cursos/Aulas comparten pantalla con sub-navegación (pestañas), mismo patrón en los 3 pares.
+- El "consolidado" (notas y, próximamente, asistencia) es la pieza central de UX: en vez de pedirle al docente que sepa IDs de memoria, se le muestra siempre la lista completa de sus estudiantes, marcando visualmente a quién le falta algo.
+- `localStorage` para sesión — válido en este proyecto real (a diferencia de artifacts de chat).
 
 ## Pendiente
 
-- Notas y Asistencia (HU-07 a HU-12) — depende de que el backend defina las entidades académicas (Aula, Curso, etc.)
-- Pantalla de "Ajustes de cuenta" (el ítem ya existe en el sidebar, sin funcionalidad todavía)
-- No hay pantalla para que un admin cree un usuario directamente (el backend tampoco lo soporta hoy — ver README del backend)
-- Despliegue en producción (Vercel u otro) — pendiente de decidir
+- Frontend de Asistencia (HU-10) — backend ya completo, falta: pantalla para crear una `Clase` y el consolidado de asistencia (copia del patrón de notas, cambiando nota numérica por selector de estado)
+- HU-08 (cálculo de promedio), HU-09, HU-11, HU-12 — no iniciados
+- Pantalla de "Ajustes de cuenta"
+- Pantalla para que un admin cree usuarios de staff (el endpoint backend ya existe)
+- Despliegue en producción
 
 ## Advertencias conocidas del compilador
 
-Angular puede marcar advertencias `NG8107` (optional chaining innecesario) en plantillas donde el tipo ya garantiza que un valor no es `null` en ese punto del flujo (por ejemplo, dentro de un modal que solo se abre después de asignar el dato). No son errores, no bloquean el build; si aparecen, basta con quitar el `?.` redundante en la expresión señalada.
+`NG8107` (optional chaining innecesario) puede aparecer en plantillas donde el tipo garantiza no-null en ese punto del flujo — no bloquea el build, se puede ignorar o simplificar quitando el `?.` señalado si no genera un error de tipos al hacerlo (revisar antes, algunos son necesarios pese a la advertencia).
